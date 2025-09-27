@@ -1,17 +1,26 @@
 "use client";
 
-import { SignInButton, UserButton } from "@clerk/nextjs";
-import { Authenticated, Unauthenticated } from "convex/react";
+import { SignIn } from "@clerk/nextjs";
+import { useConvexAuth } from "convex/react";
+import { Loader2 } from "lucide-react";
+import { redirect } from "next/navigation";
 
 export default function Home() {
+  const { isAuthenticated, isLoading } = useConvexAuth();
+
+  if (isLoading) {
+    return <div className="flex h-full w-full items-center justify-center">
+      <Loader2 className="size-8 animate-spin" />
+    </div>
+  }
+
+  if (isAuthenticated) {
+    redirect("/projects");
+  }
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <Authenticated>
-        <UserButton />
-      </Authenticated>
-      <Unauthenticated>
-        <SignInButton />
-      </Unauthenticated>
+    <div className="flex h-full w-full items-center justify-center">
+      <SignIn routing="hash" afterSignOutUrl="/"></SignIn>
     </div>
   );
 }
